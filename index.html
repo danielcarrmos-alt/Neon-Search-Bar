@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Search Bar</title>
+    <title>Clothing and Personality - Interactive Presentation</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+        
         * {
             margin: 0;
             padding: 0;
@@ -12,408 +14,739 @@
         }
 
         body {
-            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
             display: flex;
-            align-items: center;
+            flex-direction: column;
             justify-content: center;
-            background-color: #0a0a0b;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            align-items: center;
+            padding: 60px;
+            opacity: 0;
+            transform: translateX(100%) rotateY(90deg);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) rotateY(0deg);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%) rotateY(-90deg);
+            opacity: 0;
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.8s ease-out;
+            position: relative;
             overflow: hidden;
         }
 
-        .search-container {
-            position: relative;
-            z-index: 1;
+        @keyframes slideIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
-        .input-wrapper {
+        .slide-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        h1 {
+            font-size: 4em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: titlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h2 {
+            font-size: 3em;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 30px;
+            text-align: center;
             position: relative;
-            width: 314px;
-            height: 70px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 5px;
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 5px;
+        }
+
+        h3 {
+            font-size: 2em;
+            font-weight: 600;
+            color: #4a5568;
+            margin: 25px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 1.3em;
+            line-height: 1.8;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            padding-left: 40px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: #f5576c;
+            font-size: 1.5em;
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 0.7; }
+        }
+
+        .canvas-container {
+            width: 400px;
+            height: 400px;
+            margin: 30px auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
-            align-items: center;
-            justify-content: center;
-            --spin-duration: 4s;
+            gap: 20px;
+            z-index: 1000;
         }
 
-        .search-field {
-            width: 301px;
-            height: 56px;
-            background: linear-gradient(135deg, #010201 0%, #0a0509 100%);
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: 600;
             border: none;
-            border-radius: 10px;
-            padding: 0 60px 0 20px;
-            font-size: 18px;
-            color: #ffffff;
-            position: relative;
-            z-index: 5;
-            transition: all 0.3s ease;
-        }
-
-        .search-field::placeholder {
-            color: #b8b0b8;
-        }
-
-        .search-field:focus {
-            outline: none;
-            box-shadow: 0 0 20px rgba(207, 48, 170, 0.2);
-        }
-
-        .effect-layer {
-            position: absolute;
-            border-radius: 12px;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .outer-glow {
-            width: 354px;
-            height: 130px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            filter: blur(32px);
-            opacity: 0.6;
-            overflow: hidden;
-        }
-
-        .outer-glow::after {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: conic-gradient(
-                from 60deg at 50% 50%,
-                transparent 0deg,
-                #4d3fd0 15deg,
-                transparent 145deg,
-                transparent 180deg,
-                #e830ba 215deg,
-                transparent 325deg
-            );
-            animation: spin-effect var(--spin-duration, 4s) linear infinite;
-        }
-
-        .dark-layer {
-            width: 312px;
-            height: 65px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            filter: blur(2.5px);
-            overflow: hidden;
-        }
-
-        .dark-layer::after {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: conic-gradient(
-                from 82deg at 50% 50%,
-                transparent 0deg,
-                #2018a0 25deg,
-                transparent 75deg,
-                transparent 180deg,
-                #8d2580 205deg,
-                transparent 255deg
-            );
-            animation: spin-effect var(--spin-duration, 4s) linear infinite;
-        }
-
-        .bright-layer {
-            width: 307px;
-            height: 63px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            filter: blur(1.8px);
-            overflow: hidden;
-        }
-
-        .bright-layer::after {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: conic-gradient(
-                from 83deg at 50% 50%,
-                transparent 0deg,
-                #b5a5e8 20deg,
-                transparent 60deg,
-                transparent 180deg,
-                #f0b0e5 200deg,
-                transparent 240deg
-            );
-            filter: brightness(1.6);
-            animation: spin-effect var(--spin-duration, 4s) linear infinite;
-        }
-
-        .primary-border {
-            width: 303px;
-            height: 59px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            filter: blur(0.4px);
-            overflow: hidden;
-        }
-
-        .primary-border::after {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: conic-gradient(
-                from 70deg at 50% 50%,
-                transparent 0deg,
-                #5040d5 20deg,
-                transparent 80deg,
-                transparent 180deg,
-                #e540c0 210deg,
-                transparent 270deg
-            );
-            filter: brightness(1.5);
-            animation: spin-effect var(--spin-duration, 4s) 0.15s linear infinite;
-        }
-
-        .pink-hint {
-            position: absolute;
-            width: 30px;
-            height: 20px;
-            background: radial-gradient(circle, #cf30aa 0%, transparent 70%);
-            top: 18px;
-            left: 20px;
-            filter: blur(18px);
-            opacity: 0.75;
-            z-index: 4;
-            transition: opacity 0.4s ease;
-            pointer-events: none;
-        }
-
-        .input-wrapper:hover .pink-hint {
-            opacity: 0;
-        }
-
-        .gradient-mask {
-            position: absolute;
-            width: 95px;
-            height: 18px;
-            background: linear-gradient(to right, transparent 0%, #010201 100%);
-            top: 20px;
-            left: 20px;
-            z-index: 4;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .search-field:focus ~ .gradient-mask {
-            opacity: 0;
-        }
-
-        .search-button {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 38px;
-            height: 40px;
-            background-color: transparent;
-            border: 1px solid transparent;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 6;
+            border-radius: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
         }
 
-        .search-button:hover {
-            transform: translateY(-50%) scale(1.05);
+        .btn-prev {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
         }
 
-        .search-button:active {
-            transform: translateY(-50%) scale(0.95);
+        .btn-next {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
         }
 
-        .search-button svg {
-            width: 20px;
-            height: 20px;
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
 
-        .button-border-effect {
-            position: absolute;
-            right: 7px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 40px;
-            height: 42px;
-            border-radius: 10px;
-            overflow: hidden;
-            z-index: 5;
+        button:active {
+            transform: translateY(-1px);
         }
 
-        .button-border-effect::before {
-            content: '';
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            top: -50%;
-            left: -50%;
-            background: conic-gradient(
-                from 90deg at 50% 50%,
-                transparent 0deg,
-                #3c394d 85deg,
-                transparent 95deg,
-                transparent 180deg,
-                #3c394d 265deg,
-                transparent 275deg
-            );
-            filter: brightness(1.4);
-            animation: spin-effect var(--spin-duration, 4s) linear infinite;
+        .slide-number {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            font-size: 1.5em;
+            font-weight: 600;
+            color: white;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 25px;
+            border-radius: 50px;
+            z-index: 1000;
         }
 
-        @keyframes spin-effect {
-            to {
-                transform: rotate(360deg);
-            }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
         }
 
-        @media (max-width: 400px) {
-            .input-wrapper {
-                width: 90vw;
-            }
-            
-            .search-field {
-                width: calc(90vw - 13px);
-            }
+        .card {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+
+        .card h3 {
+            color: #2d3748;
+            font-size: 1.8em;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .emoji {
+            font-size: 2em;
+            margin-right: 10px;
+        }
+
+        /* Slide-specific backgrounds */
+        .slide1 .slide-content { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .slide1 h1, .slide1 h2, .slide1 p { color: white; }
+        
+        .slide2 .slide-content { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .slide3 .slide-content { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .slide4 .slide-content { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .slide5 .slide-content { background: linear-gradient(135deg, #fdcbf1 0%, #e6dee9 100%); }
+        .slide6 .slide-content { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+        .slide7 .slide-content { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .slide8 .slide-content { background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); }
+        .slide9 .slide-content { background: linear-gradient(135deg, #fdcbf1 0%, #e6dee9 100%); }
+        .slide10 .slide-content { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .slide10 h2, .slide10 h3, .slide10 p, .slide10 li { color: white; }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-30 {
+            margin-top: 30px;
+        }
+
+        strong {
+            color: #f5576c;
+            font-weight: 700;
         }
     </style>
 </head>
 <body>
-    <div class="search-container">
-        <div class="input-wrapper">
+    <div class="presentation-container">
+        <div class="slide-number">
+            <span id="currentSlide">1</span> / 10
+        </div>
 
-            <div class="effect-layer outer-glow"></div>
-            <div class="effect-layer dark-layer"></div>
-            <div class="effect-layer bright-layer"></div>
-            <div class="effect-layer primary-border"></div>
+        <!-- Slide 1: Title -->
+        <div class="slide slide1 active">
+            <div class="slide-content">
+                <h1>👔 CLOTHING & PERSONALITY 👗</h1>
+                <p class="text-center" style="font-size: 2em; margin-top: 30px;">How Your Fashion Choices Reveal Who You Are</p>
+                <div class="canvas-container" id="canvas1"></div>
+                <p class="text-center" style="font-size: 1.5em; margin-top: 30px;">An Interactive Exploration of Style and Identity</p>
+            </div>
+        </div>
 
-            <div class="button-border-effect"></div>
+        <!-- Slide 2: Introduction -->
+        <div class="slide slide2">
+            <div class="slide-content">
+                <h2>🎯 Introduction: The Psychology of Fashion</h2>
+                <p><strong>Clothing is more than just fabric</strong> – it's a powerful form of non-verbal communication that speaks volumes about who we are before we even say a word. Every morning, when we choose what to wear, we're making decisions that reflect our personality, mood, values, and aspirations.</p>
+                
+                <h3>Why Does Clothing Matter?</h3>
+                <ul>
+                    <li><strong>First Impressions:</strong> Research shows that people form opinions about others within the first 7 seconds of meeting them, and clothing plays a crucial role in this judgment.</li>
+                    <li><strong>Self-Expression:</strong> Fashion allows us to express our individuality, creativity, and personal identity without speaking.</li>
+                    <li><strong>Psychological Impact:</strong> What we wear affects not only how others perceive us but also how we feel about ourselves – a phenomenon known as "enclothed cognition."</li>
+                    <li><strong>Cultural Identity:</strong> Clothing connects us to our heritage, communities, and social groups.</li>
+                </ul>
+                <div class="canvas-container" id="canvas2"></div>
+            </div>
+        </div>
 
-            <input 
-                type="text" 
-                class="search-field" 
-                placeholder="Search..."
-                aria-label="Search input"
-            >
+        <!-- Slide 3: The Classic Professional -->
+        <div class="slide slide3">
+            <div class="slide-content">
+                <h2>💼 The Classic Professional Style</h2>
+                <div class="canvas-container" id="canvas3"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Tailored suits, crisp button-down shirts, pencil skirts, blazers, dress pants, and polished leather shoes.</li>
+                    <li><strong>Color Palette:</strong> Neutral tones like black, navy, gray, white, and beige dominate this style.</li>
+                    <li><strong>Attention to Detail:</strong> Clean lines, perfect fit, minimal accessories, and impeccable grooming.</li>
+                </ul>
 
-            <div class="pink-hint"></div>
-            <div class="gradient-mask"></div>
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Organized & Disciplined:</strong> These individuals value structure, punctuality, and efficiency in all aspects of life.</li>
+                    <li><strong>Ambitious & Goal-Oriented:</strong> They have clear career objectives and work systematically to achieve them.</li>
+                    <li><strong>Reliable & Trustworthy:</strong> Others see them as dependable professionals who take their responsibilities seriously.</li>
+                    <li><strong>Traditional Values:</strong> They respect established norms and prefer proven methods over experimental approaches.</li>
+                </ul>
+            </div>
+        </div>
 
-            <button class="search-button" aria-label="Search">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <circle class="search-circle" cx="11" cy="11" r="8" stroke="#ffffff" stroke-width="2" fill="none" />
-                    <line class="search-line" x1="16.65" y1="16.65" x2="22" y2="22" stroke="#ffffff" stroke-width="2" />
-                </svg>
-            </button>
+        <!-- Slide 4: The Creative Bohemian -->
+        <div class="slide slide4">
+            <div class="slide-content">
+                <h2>🎨 The Creative Bohemian Style</h2>
+                <div class="canvas-container" id="canvas4"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Flowing maxi dresses, vintage pieces, ethnic prints, layered jewelry, fringe details, and comfortable sandals.</li>
+                    <li><strong>Color Palette:</strong> Earth tones, vibrant patterns, mixed prints, and unexpected color combinations.</li>
+                    <li><strong>Unique Elements:</strong> Handmade accessories, thrifted finds, natural fabrics, and eclectic mix-and-match pieces.</li>
+                </ul>
+
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Free-Spirited & Independent:</strong> They value personal freedom and resist conforming to societal expectations.</li>
+                    <li><strong>Artistic & Imaginative:</strong> These individuals have a strong creative side and often work in artistic fields or have creative hobbies.</li>
+                    <li><strong>Open-Minded & Adventurous:</strong> They embrace new experiences, cultures, and perspectives with enthusiasm.</li>
+                    <li><strong>Environmentally Conscious:</strong> Many bohemian dressers prioritize sustainable fashion and ethical consumption.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Minimalist -->
+        <div class="slide slide5">
+            <div class="slide-content">
+                <h2>⚪ The Minimalist Style</h2>
+                <div class="canvas-container" id="canvas5"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Simple t-shirts, well-fitted jeans, monochrome outfits, clean-cut blazers, and quality basics.</li>
+                    <li><strong>Color Palette:</strong> Black, white, gray, navy, and occasionally one accent color.</li>
+                    <li><strong>Philosophy:</strong> "Less is more" – focus on quality over quantity, timeless pieces over trends.</li>
+                </ul>
+
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Practical & Efficient:</strong> They value functionality and dislike unnecessary complications in life.</li>
+                    <li><strong>Focused & Clear-Minded:</strong> Minimalists often have clarity about their goals and priorities.</li>
+                    <li><strong>Confident & Self-Assured:</strong> They don't need flashy clothing to feel good about themselves.</li>
+                    <li><strong>Environmentally Aware:</strong> Many minimalists choose this lifestyle to reduce consumption and environmental impact.</li>
+                    <li><strong>Stress-Free Approach:</strong> A simplified wardrobe means less decision fatigue and more mental energy for important matters.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 6: The Trendsetter -->
+        <div class="slide slide6">
+            <div class="slide-content">
+                <h2>⚡ The Trendsetter Style</h2>
+                <div class="canvas-container" id="canvas6"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Latest runway pieces, statement accessories, bold patterns, designer collaborations, and fashion-forward silhouettes.</li>
+                    <li><strong>Color Palette:</strong> Whatever is trending – from neon brights to pastels to metallics.</li>
+                    <li><strong>Fashion Knowledge:</strong> They follow fashion weeks, know emerging designers, and understand style terminology.</li>
+                </ul>
+
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Confident & Bold:</strong> Trendsetters aren't afraid to stand out and be noticed in a crowd.</li>
+                    <li><strong>Social & Outgoing:</strong> They enjoy being in the spotlight and often have large social circles.</li>
+                    <li><strong>Adaptable & Quick-Learning:</strong> They easily adapt to new trends and changes in their environment.</li>
+                    <li><strong>Influential & Charismatic:</strong> Others often look to them for style advice and inspiration.</li>
+                    <li><strong>Risk-Takers:</strong> They're willing to experiment and aren't afraid of fashion failures.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 7: The Athletic Casual -->
+        <div class="slide slide7">
+            <div class="slide-content">
+                <h2>🏃 The Athletic Casual Style</h2>
+                <div class="canvas-container" id="canvas7"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Sneakers, joggers, hoodies, athletic leggings, performance fabrics, baseball caps, and sporty backpacks.</li>
+                    <li><strong>Color Palette:</strong> Bold athletic brand colors, black, gray, and bright accent colors.</li>
+                    <li><strong>Comfort Priority:</strong> Breathable fabrics, flexible fits, and practical designs that allow movement.</li>
+                </ul>
+
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Active & Energetic:</strong> These individuals prioritize physical fitness and maintain an active lifestyle.</li>
+                    <li><strong>Health-Conscious:</strong> They care about nutrition, exercise, and overall wellness.</li>
+                    <li><strong>Practical & No-Nonsense:</strong> They value functionality and comfort over formal appearance.</li>
+                    <li><strong>Goal-Oriented:</strong> Like athletes, they set personal goals and work consistently to achieve them.</li>
+                    <li><strong>Team Players:</strong> Many enjoy group activities and team sports, valuing collaboration and camaraderie.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 8: The Romantic Feminine -->
+        <div class="slide slide8">
+            <div class="slide-content">
+                <h2>🌸 The Romantic Feminine Style</h2>
+                <div class="canvas-container" id="canvas8"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Floral dresses, lace details, soft cardigans, delicate jewelry, ballet flats, and flowing fabrics.</li>
+                    <li><strong>Color Palette:</strong> Pastels (pink, lavender, mint, peach), soft whites, and gentle neutrals.</li>
+                    <li><strong>Feminine Details:</strong> Ruffles, bows, embroidery, pearl accessories, and vintage-inspired pieces.</li>
+                </ul>
+
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Gentle & Compassionate:</strong> These individuals are often empathetic, caring, and sensitive to others' feelings.</li>
+                    <li><strong>Romantic & Idealistic:</strong> They believe in love, beauty, and the positive aspects of life.</li>
+                    <li><strong>Creative & Artistic:</strong> Many have interests in arts, literature, music, or other creative pursuits.</li>
+                    <li><strong>Traditional Values:</strong> They often appreciate classic romance, family values, and timeless elegance.</li>
+                    <li><strong>Attention to Beauty:</strong> They notice and appreciate aesthetic details in their surroundings.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 9: The Edgy Rebel -->
+        <div class="slide slide9">
+            <div class="slide-content">
+                <h2>🔥 The Edgy Rebel Style</h2>
+                <div class="canvas-container" id="canvas9"></div>
+                
+                <h3>Characteristics of This Style:</h3>
+                <ul>
+                    <li><strong>Wardrobe Essentials:</strong> Leather jackets, ripped jeans, band t-shirts, combat boots, studded accessories, and dark makeup.</li>
+                    <li><strong>Color Palette:</strong> Black dominates, with accents of red, purple, or metallic silver.</li>
+                    <li><strong>Attitude Elements:</strong> Distressed fabrics, chains, spikes, graphic prints, and unconventional combinations.</li>
+                </ul>
+
+                <h3>Personality Traits:</h3>
+                <ul>
+                    <li><strong>Independent & Non-Conformist:</strong> They reject mainstream trends and create their own rules.</li>
+                    <li><strong>Confident & Assertive:</strong> Rebels aren't afraid to express controversial opinions or stand alone.</li>
+                    <li><strong>Creative & Original:</strong> They think outside the box and challenge conventional thinking.</li>
+                    <li><strong>Passionate & Intense:</strong> When they care about something, they commit fully and intensely.</li>
+                    <li><strong>Authentic & Honest:</strong> They value genuine self-expression over social approval.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 10: Conclusion -->
+        <div class="slide slide10">
+            <div class="slide-content">
+                <h2>✨ Conclusion: Your Style, Your Story</h2>
+                <div class="canvas-container" id="canvas10"></div>
+                
+                <h3>Key Takeaways:</h3>
+                <ul>
+                    <li><strong>Fashion is Personal:</strong> Your clothing choices are a reflection of your unique personality, experiences, and values. There's no "right" or "wrong" style – only what feels authentic to you.</li>
+                    <li><strong>Style Evolves:</strong> As we grow and change, our fashion preferences evolve too. It's natural to experiment with different styles throughout your life.</li>
+                    <li><strong>Mix and Match:</strong> Most people don't fit perfectly into one category. You might be a minimalist at work but bohemian on weekends – and that's perfectly fine!</li>
+                    <li><strong>Confidence is Key:</strong> The most important accessory you can wear is confidence. When you feel good in what you're wearing, it shows.</li>
+                    <li><strong>Respect Diversity:</strong> Everyone's style journey is different. Celebrate the diversity of fashion expressions around you.</li>
+                </ul>
+
+                <p class="text-center mt-30" style="font-size: 1.8em;"><strong>Remember: Fashion is not about fitting in – it's about standing out as your authentic self! 💫</strong></p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-prev" onclick="previousSlide()">← Previous</button>
+            <button class="btn-next" onclick="nextSlide()">Next →</button>
         </div>
     </div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-        const inputWrapper = document.querySelector('.input-wrapper');
-        const searchField = document.querySelector('.search-field');
-        const searchButton = document.querySelector('.search-button');
-        let currentDuration = 4000; 
-        let targetDuration = 4000;
-        let animationFrame = null;
-        let isTyping = false;
-        let isSearching = false;
+        let currentSlide = 0;
+        const totalSlides = 10;
+        const slides = document.querySelectorAll('.slide');
 
-        function smoothTransition() {
-            const diff = targetDuration - currentDuration;
-            
-            if (Math.abs(diff) > 10) {
-                currentDuration += diff * 0.015;
-
-                inputWrapper.style.setProperty('--spin-duration', `${currentDuration}ms`);
-                
-                animationFrame = requestAnimationFrame(smoothTransition);
-            } else {
-                currentDuration = targetDuration;
-                inputWrapper.style.setProperty('--spin-duration', `${currentDuration}ms`);
-                animationFrame = null;
-            }
+        function showSlide(n) {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === n) {
+                    slide.classList.add('active');
+                } else if (index < n) {
+                    slide.classList.add('prev');
+                }
+            });
+            document.getElementById('currentSlide').textContent = n + 1;
         }
 
-        searchField.addEventListener('input', () => {
-            if (!isTyping && !isSearching) {
-                isTyping = true;
-                targetDuration = 60000; 
-                if (!animationFrame) {
-                    smoothTransition();
-                }
-            }
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        function previousSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
         });
 
-        searchField.addEventListener('focus', () => {
-            if (!isTyping && !searchField.value) {
-                targetDuration = 4000;
-                if (animationFrame) {
-                    cancelAnimationFrame(animationFrame);
-                    animationFrame = null;
-                }
-                currentDuration = 4000;
-                inputWrapper.style.setProperty('--spin-duration', `${currentDuration}ms`);
+        // Three.js 3D Models
+        function createScene(containerId, modelType) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            
+            renderer.setSize(400, 400);
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            let mesh;
+
+            switch(modelType) {
+                case 'tshirt':
+                    // T-shirt shape
+                    const tshirtGroup = new THREE.Group();
+                    const bodyGeometry = new THREE.BoxGeometry(2, 2.5, 0.3);
+                    const bodyMaterial = new THREE.MeshPhongMaterial({ color: 0xff6b9d });
+                    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+                    
+                    const sleeveGeometry = new THREE.BoxGeometry(1.5, 0.8, 0.3);
+                    const leftSleeve = new THREE.Mesh(sleeveGeometry, bodyMaterial);
+                    leftSleeve.position.set(-1.5, 0.8, 0);
+                    
+                    const rightSleeve = new THREE.Mesh(sleeveGeometry, bodyMaterial);
+                    rightSleeve.position.set(1.5, 0.8, 0);
+                    
+                    tshirtGroup.add(body);
+                    tshirtGroup.add(leftSleeve);
+                    tshirtGroup.add(rightSleeve);
+                    mesh = tshirtGroup;
+                    break;
+
+                case 'suit':
+                    // Suit jacket
+                    const suitGroup = new THREE.Group();
+                    const jacketGeometry = new THREE.BoxGeometry(2.2, 3, 0.4);
+                    const jacketMaterial = new THREE.MeshPhongMaterial({ color: 0x2c3e50 });
+                    const jacket = new THREE.Mesh(jacketGeometry, jacketMaterial);
+                    
+                    const lapelGeometry = new THREE.BoxGeometry(0.3, 1.5, 0.41);
+                    const lapelMaterial = new THREE.MeshPhongMaterial({ color: 0x1a252f });
+                    const leftLapel = new THREE.Mesh(lapelGeometry, lapelMaterial);
+                    leftLapel.position.set(-0.6, 0.5, 0);
+                    
+                    const rightLapel = new THREE.Mesh(lapelGeometry, lapelMaterial);
+                    rightLapel.position.set(0.6, 0.5, 0);
+                    
+                    suitGroup.add(jacket);
+                    suitGroup.add(leftLapel);
+                    suitGroup.add(rightLapel);
+                    mesh = suitGroup;
+                    break;
+
+                case 'dress':
+                    // Dress
+                    const dressGeometry = new THREE.ConeGeometry(1.5, 3, 32);
+                    const dressMaterial = new THREE.MeshPhongMaterial({ color: 0xffc0cb });
+                    mesh = new THREE.Mesh(dressGeometry, dressMaterial);
+                    mesh.rotation.x = Math.PI;
+                    break;
+
+                case 'jacket':
+                    // Leather jacket
+                    const leatherGroup = new THREE.Group();
+                    const leatherGeometry = new THREE.BoxGeometry(2.3, 2.8, 0.5);
+                    const leatherMaterial = new THREE.MeshPhongMaterial({ color: 0x1a1a1a });
+                    const leatherJacket = new THREE.Mesh(leatherGeometry, leatherMaterial);
+                    
+                    const zipperGeometry = new THREE.BoxGeometry(0.1, 2.5, 0.51);
+                    const zipperMaterial = new THREE.MeshPhongMaterial({ color: 0xc0c0c0 });
+                    const zipper = new THREE.Mesh(zipperGeometry, zipperMaterial);
+                    
+                    leatherGroup.add(leatherJacket);
+                    leatherGroup.add(zipper);
+                    mesh = leatherGroup;
+                    break;
+
+                case 'sneaker':
+                    // Sneaker
+                    const sneakerGroup = new THREE.Group();
+                    const soleGeometry = new THREE.BoxGeometry(1.5, 0.3, 2.5);
+                    const soleMaterial = new THREE.MeshPhongMaterial({ color: 0xffffff });
+                    const sole = new THREE.Mesh(soleGeometry, soleMaterial);
+                    
+                    const upperGeometry = new THREE.BoxGeometry(1.3, 0.8, 2.3);
+                    const upperMaterial = new THREE.MeshPhongMaterial({ color: 0x4a90e2 });
+                    const upper = new THREE.Mesh(upperGeometry, upperMaterial);
+                    upper.position.y = 0.5;
+                    
+                    sneakerGroup.add(sole);
+                    sneakerGroup.add(upper);
+                    mesh = sneakerGroup;
+                    break;
+
+                case 'hat':
+                    // Hat
+                    const hatGroup = new THREE.Group();
+                    const brimGeometry = new THREE.CylinderGeometry(1.5, 1.5, 0.1, 32);
+                    const brimMaterial = new THREE.MeshPhongMaterial({ color: 0x8b4513 });
+                    const brim = new THREE.Mesh(brimGeometry, brimMaterial);
+                    
+                    const crownGeometry = new THREE.CylinderGeometry(1, 1, 1.2, 32);
+                    const crown = new THREE.Mesh(crownGeometry, brimMaterial);
+                    crown.position.y = 0.6;
+                    
+                    hatGroup.add(brim);
+                    hatGroup.add(crown);
+                    mesh = hatGroup;
+                    break;
+
+                case 'jeans':
+                    // Jeans
+                    const jeansGroup = new THREE.Group();
+                    const leftLegGeometry = new THREE.CylinderGeometry(0.4, 0.35, 3, 16);
+                    const jeansMaterial = new THREE.MeshPhongMaterial({ color: 0x4169e1 });
+                    const leftLeg = new THREE.Mesh(leftLegGeometry, jeansMaterial);
+                    leftLeg.position.x = -0.5;
+                    
+                    const rightLeg = new THREE.Mesh(leftLegGeometry, jeansMaterial);
+                    rightLeg.position.x = 0.5;
+                    
+                    jeansGroup.add(leftLeg);
+                    jeansGroup.add(rightLeg);
+                    mesh = jeansGroup;
+                    break;
+
+                case 'accessories':
+                    // Accessories (sunglasses)
+                    const glassesGroup = new THREE.Group();
+                    const lensGeometry = new THREE.CircleGeometry(0.5, 32);
+                    const lensMaterial = new THREE.MeshPhongMaterial({ color: 0x000000 });
+                    const leftLens = new THREE.Mesh(lensGeometry, lensMaterial);
+                    leftLens.position.x = -0.6;
+                    
+                    const rightLens = new THREE.Mesh(lensGeometry, lensMaterial);
+                    rightLens.position.x = 0.6;
+                    
+                    const bridgeGeometry = new THREE.BoxGeometry(0.3, 0.1, 0.1);
+                    const frameMaterial = new THREE.MeshPhongMaterial({ color: 0x333333 });
+                    const bridge = new THREE.Mesh(bridgeGeometry, frameMaterial);
+                    
+                    glassesGroup.add(leftLens);
+                    glassesGroup.add(rightLens);
+                    glassesGroup.add(bridge);
+                    mesh = glassesGroup;
+                    break;
+
+                default:
+                    // Default: rotating cube with gradient
+                    const geometry = new THREE.BoxGeometry(2, 2, 2);
+                    const material = new THREE.MeshPhongMaterial({ color: 0x667eea });
+                    mesh = new THREE.Mesh(geometry, material);
             }
-        });
 
-        searchField.addEventListener('blur', () => {
-            if (!isSearching) {
-                isTyping = false;
-                targetDuration = 4000;
+            scene.add(mesh);
+            camera.position.z = 5;
 
-                if (animationFrame) {
-                    cancelAnimationFrame(animationFrame);
-                    animationFrame = null;
-                }
-
-                smoothTransition();
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                mesh.rotation.y += 0.01;
+                mesh.rotation.x += 0.005;
+                renderer.render(scene, camera);
             }
-        });
+            animate();
+        }
 
-        searchButton.addEventListener('click', () => {
-            isSearching = true;
-
-            if (animationFrame) {
-                cancelAnimationFrame(animationFrame);
-                animationFrame = null;
-            }
-
-            targetDuration = 2500; 
-            smoothTransition();
-
-            setTimeout(() => {
-                isSearching = false;
-                isTyping = false;
-                targetDuration = 4000;
-                
-                if (animationFrame) {
-                    cancelAnimationFrame(animationFrame);
-                    animationFrame = null;
-                }
-                
-                smoothTransition();
-            }, 1500);
+        // Initialize all 3D models
+        window.addEventListener('load', () => {
+            createScene('canvas1', 'tshirt');
+            createScene('canvas2', 'accessories');
+            createScene('canvas3', 'suit');
+            createScene('canvas4', 'dress');
+            createScene('canvas5', 'jeans');
+            createScene('canvas6', 'hat');
+            createScene('canvas7', 'sneaker');
+            createScene('canvas8', 'dress');
+            createScene('canvas9', 'jacket');
+            createScene('canvas10', 'tshirt');
         });
     </script>
 </body>
